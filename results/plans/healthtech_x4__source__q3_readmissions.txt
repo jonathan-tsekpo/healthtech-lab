@@ -1,0 +1,36 @@
+                                                                                                                                                              QUERY PLAN                                                                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=104272.50..104272.53 rows=12 width=62) (actual time=784.246..784.250 rows=12 loops=1)
+   Sort Key: (round(((100.0 * (count(*) FILTER (WHERE ((e.discharge_date IS NOT NULL) AND ((lead(e.admission_date) OVER (?)) >= e.discharge_date) AND ((lead(e.admission_date) OVER (?)) <= (e.discharge_date + 30)))))::numeric) / (NULLIF(count(*) FILTER (WHERE (e.discharge_date IS NOT NULL)), 0))::numeric), 2)) DESC NULLS LAST
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=202 read=5904, temp read=2040 written=2049
+   ->  HashAggregate  (cost=104271.99..104272.29 rows=12 width=62) (actual time=784.192..784.202 rows=12 loops=1)
+         Group Key: s.specialty_name
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=199 read=5904, temp read=2040 written=2049
+         ->  Hash Left Join  (cost=75950.75..95950.71 rows=554752 width=22) (actual time=268.209..657.200 rows=554752 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=199 read=5904, temp read=2040 written=2049
+               ->  WindowAgg  (cost=75949.48..88431.40 rows=554752 width=24) (actual time=268.167..577.156 rows=554752 loops=1)
+                     Buffers: shared hit=198 read=5904, temp read=2040 written=2049
+                     ->  Sort  (cost=75949.48..77336.36 rows=554752 width=20) (actual time=268.117..340.120 rows=554752 loops=1)
+                           Sort Key: e.patient_id, e.admission_date, e.encounter_id
+                           Sort Method: external merge  Disk: 16320kB
+                           Buffers: shared hit=198 read=5904, temp read=2040 written=2049
+                           ->  Seq Scan on encounters e  (cost=0.00..11643.52 rows=554752 width=20) (actual time=12.223..90.113 rows=554752 loops=1)
+                                 Buffers: shared hit=192 read=5904
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.022..0.022 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.014..0.015 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=148
+ Planning Time: 0.457 ms
+ JIT:
+   Functions: 20
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.475 ms, Inlining 0.000 ms, Optimization 0.714 ms, Emission 11.518 ms, Total 13.707 ms
+ Execution Time: 806.001 ms
+(32 rows)
+

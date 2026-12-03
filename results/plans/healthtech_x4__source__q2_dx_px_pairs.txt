@@ -1,0 +1,35 @@
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=221743.44..221743.50 rows=25 width=20) (actual time=3285.771..3285.802 rows=25 loops=1)
+   Buffers: shared hit=395 read=16798, temp read=10712 written=10727
+   ->  Sort  (cost=221743.44..221744.83 rows=555 width=20) (actual time=3275.158..3275.163 rows=25 loops=1)
+         Sort Key: (count(DISTINCT d.encounter_id)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=395 read=16798, temp read=10712 written=10727
+         ->  GroupAggregate  (cost=209913.33..221727.78 rows=555 width=20) (actual time=2963.695..3274.772 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Buffers: shared hit=389 read=16798, temp read=10712 written=10727
+               ->  Sort  (cost=209913.33..212865.55 rows=1180890 width=16) (actual time=2962.718..3133.104 rows=948072 loops=1)
+                     Sort Key: d.icd10_code, p.cpt_code, d.encounter_id
+                     Sort Method: external merge  Disk: 25128kB
+                     Buffers: shared hit=389 read=16798, temp read=10712 written=10727
+                     ->  Hash Join  (cost=19746.93..70627.55 rows=1180890 width=16) (actual time=143.449..791.248 rows=948072 loops=1)
+                           Hash Cond: (d.encounter_id = p.encounter_id)
+                           Buffers: shared hit=386 read=16798, temp read=4442 written=4442
+                           ->  Seq Scan on diagnoses d  (cost=0.00..21504.48 rows=1022448 width=10) (actual time=0.078..109.776 rows=1022448 loops=1)
+                                 Buffers: shared hit=193 read=11087
+                           ->  Hash  (cost=10959.08..10959.08 rows=505508 width=10) (actual time=142.287..142.288 rows=505508 loops=1)
+                                 Buckets: 262144  Batches: 4  Memory Usage: 7469kB
+                                 Buffers: shared hit=193 read=5711, temp written=1481
+                                 ->  Seq Scan on procedures p  (cost=0.00..10959.08 rows=505508 width=10) (actual time=0.041..55.364 rows=505508 loops=1)
+                                       Buffers: shared hit=193 read=5711
+ Planning:
+   Buffers: shared hit=124
+ Planning Time: 0.387 ms
+ JIT:
+   Functions: 16
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.606 ms, Inlining 0.000 ms, Optimization 0.435 ms, Emission 10.249 ms, Total 11.291 ms
+ Execution Time: 3306.825 ms
+(31 rows)
+
