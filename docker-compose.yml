@@ -1,0 +1,28 @@
+# HealthTech Analytics lab server
+# PostgreSQL 16, 1 CPU, 1 GB memory, shared_buffers=128MB (otherwise default settings).
+# The password comes from .env (copy .env.example to .env and set it). Never put it here.
+
+services:
+  db:
+    image: postgres:16.15            # if this tag is not found, use postgres:16
+    environment:
+      POSTGRES_USER: healthtech
+      POSTGRES_DB: healthtech
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    command: ["postgres", "-c", "shared_buffers=128MB"]
+    cpus: "1.0"
+    mem_limit: 1g
+    ports:
+      - "5432:5432"                  # change the left number (e.g. 5433:5432) if 5432 is taken
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./:/work:ro                  # lab folder, so schema.sql, load.sql and data/ are visible inside
+    working_dir: /work
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthtech -d healthtech"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:

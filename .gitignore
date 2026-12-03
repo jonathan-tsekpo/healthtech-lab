@@ -1,0 +1,5 @@
+.env
+scaled/
+data/
+__pycache__/
+*.log
