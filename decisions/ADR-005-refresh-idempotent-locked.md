@@ -13,6 +13,12 @@ became 200, revenue 10,000 became 20,000), even though each refresh alone was id
 
 ## Decision
 
+I make the refresh safe to run twice or to overlap: it runs only if it gets a lock (a second copy logs
+`skipped` and exits), makes every change to report data in one transaction, and records a
+reconciliation of encounters and money before it commits.
+
+### How it works
+
 `reporting/02_refresh.sql`:
 
 1. takes advisory lock 4201 with `pg_try_advisory_lock`; if another refresh holds it, logs `skipped`
@@ -23,8 +29,8 @@ became 200, revenue 10,000 became 20,000), even though each refresh alone was id
 3. always touches tables in the same order (dimensions, then fact, then bridges, then answer tables),
    so two writers cannot wait on each other in a circle;
 4. records counts and a money reconciliation in `refresh_log`, then commits;
-5. after the commit, releases the lock and runs `VACUUM (PARALLEL 0, ANALYZE)` on the rebuilt tables so
-   the planner has fresh statistics.
+5. after the commit, releases the lock and runs `VACUUM (PARALLEL 0, ANALYZE)` on the rebuilt tables, so
+   the space of the deleted rows can be reused and the planner has fresh statistics.
 
 ## Alternatives considered
 
@@ -43,7 +49,7 @@ became 200, revenue 10,000 became 20,000), even though each refresh alone was id
 
 - **How it would work:** upsert rows instead of deleting and reloading.
 - **Why it is attractive:** a duplicate row can never be inserted.
-- **Why noted, not chosen:** a full rebuild is simpler and also removes rows deleted at the source,
+- **Why rejected:** a full rebuild is simpler and also removes rows deleted at the source,
   which an upsert would leave behind. The idea is kept as a second line of defence: `fact_encounter`
   has a primary key on `encounter_id`, so a duplicate insert fails instead of doubling a total.
 
@@ -55,13 +61,28 @@ became 200, revenue 10,000 became 20,000), even though each refresh alone was id
   never loaded; and the clinical tables have no reliable "last changed" column. A full rebuild cannot
   miss rows, and at 3x volume it still takes under 7 minutes.
 
+### Alternative D: empty the tables with TRUNCATE instead of DELETE
+
+- **How it would work:** each rebuilt table is emptied in one step with `TRUNCATE` before it is
+  reloaded, inside the same transaction.
+- **Why it is attractive:** much faster than deleting rows one by one, and it leaves no dead rows
+  behind, so the tables would not grow to twice their size and the nightly VACUUM would have little to do.
+- **Why rejected:** `TRUNCATE` takes a lock that blocks every reader of the table until the transaction
+  commits. Anyone opening a report during the 1 to 7 minute rebuild would wait for it to finish instead
+  of seeing yesterday's numbers. That breaks this decision's promise that readers always see a complete
+  set of numbers without waiting. `DELETE` costs disk space and a nightly VACUUM, but readers are never
+  blocked.
+
 ## Consequences
 
 - **What this buys:** a failed run leaves yesterday's numbers in place, unchanged; a second run produces
   identical numbers; two runs can never double the totals; every run is logged and reconciled.
 - **What this costs:** a skipped or failed run means numbers one day older (a late number rather than a
   wrong one); the full rebuild takes 64 to 80 s at x4 and 4 min 47 s to 6 min 34 s at x12, and grows
-  with the data.
+  with the data. Because every row is deleted and reloaded in one transaction, the fact and bridge
+  tables take up about twice the space of the rows they hold (x12: 395 MB for 186 MB of rows), which
+  slows any query that reads them directly (measurement_report.md). The pre-computed answer tables are
+  small and are not affected.
 - **What it costs the client if I am wrong:** if the refresh silently stopped running, reports would go
   stale without anyone noticing. Guard: the health check (reporting/03_health_check.sql, the
   improvement) turns AMBER when numbers are older than 26 hours and RED when a refresh is stuck or the

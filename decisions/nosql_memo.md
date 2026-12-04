@@ -51,11 +51,15 @@ across many machines. None of these is true for Dr Mensah's reporting today.
 Today the current database can do all of these too (JSON columns, ordinary tables), so none of them
 justifies a new product this year.
 
-A note on consistency: distributed document stores often trade immediate consistency for availability,
-so a reader can briefly see an older copy of a record. That is an argument about the proposal (a
-clinician could be shown a stale record), not a reason the current single-server design needs to change.
-And the reporting layer itself is "query-first" design, the idea document databases are known for:
-its answer tables are shaped around the four questions, inside a relational database.
+A note on consistency: the usual worry with distributed document stores, that a reader may briefly see
+an older copy of a record, does not matter here, because these reports are up to a day old by design.
+What matters is that the numbers agree with each other and with the clinical system. Today the fact
+table, bridges and answer tables are rebuilt and committed together in one transaction each night, then
+reconciled to the cedi against the source (ADR-005, and the health check). A document store is built
+around writing one document at a time. Keeping totals spread across thousands of documents in step, and
+proving they still reconcile, would become our own code's job, and that is where errors such as double
+counting go unnoticed. The reporting layer already borrows the idea document databases are known for,
+query-first design: its answer tables are shaped around the four questions, inside a relational database.
 
 ## 5. What this recommendation costs, and what I could not verify
 

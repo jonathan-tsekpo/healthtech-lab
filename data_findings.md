@@ -1,4 +1,4 @@
-# Data findings - HealthTech Analytics
+# Data findings — HealthTech Analytics
 
 ## Summary
 
@@ -6,7 +6,7 @@ The clinical extract loads cleanly, but it declares no foreign keys and contains
 change Dr Mensah's numbers without any error appearing. The largest risks are in the two numbers
 with money attached: the 30-day readmission rule as written counts outpatient follow-ups, planned
 returns and patients who died, giving a literal rate of 24.2%; and revenue is overstated by
-GH₵872,820.60 of exact-duplicate bills while GH₵636,177.56 of bills cannot be linked to any visit.
+GH₵870,114.83 of exact-duplicate bills while GH₵636,177.56 of bills cannot be linked to any visit.
 All four questions were answered against the clinical schema as it is; at three times the default
 volume the slowest takes 10.8 seconds (median), too slow to pull up mid-meeting.
 
@@ -38,31 +38,31 @@ Median of 5 warm runs (plus one cold run each; full method in measurement_report
 | encounters with a known provider | 138,448 | -240 | provider id not in the provider table |
 | clinical.billing | 136,612 | | total charge GH₵265,274,207.01 |
 | bills linked to an encounter | 136,301 | -311 | encounter does not exist (GH₵636,177.56, none paid) |
-| exact-duplicate bills inside that | 420 extra rows | | GH₵872,820.60 (0.33% of charges) |
+| exact-duplicate bills inside that | 419 extra rows | | GH₵870,114.83 (0.33% of charges); one more duplicate (GH₵2,705.77) is among the 311 bills with no visit, so 420 in all |
 | clinical.diagnoses | 255,612 | | |
 | distinct encounter + code pairs | 253,512 | -2,100 | same code recorded twice on one encounter |
 
 ## Findings, ranked by risk
 
-### F-01: The 30-day readmission rule counts visits that are not readmissions - Severity: High
+### F-01: The 30-day readmission rule counts visits that are not readmissions — Severity: High
 
 - **What it is:** "a discharge followed by a new encounter for the same patient within 30 days", applied literally, treats any next visit as a readmission and any visit type as a discharge.
 - **How I detected it:** diagnosis/02_findings_counts.sql, section "READMISSION DEFINITION HOLES"; dispositions from the free-text section.
 - **Scale:** 33,463 readmissions out of 138,123 discharges (24.2%). Of those readmissions, 19,739 (59%) are outpatient follow-ups; 24,744 start from a visit that was not inpatient; 1,451 begin the same day as the discharge (likely transfers). Dispositions include planned_readmission (4,961 encounters), expired (2,690) and transferred (8,206). 5,611 discharges fall in the last 30 days of the extract, so a return cannot yet be seen; 565 encounters were never discharged.
 - **Effect on the client's number:** the readmission rate by specialty is overstated by follow-ups, planned returns and transfers, and understated for the final month. A penalty calculated on it would be wrong in both directions.
-- **What I did about it:** the reporting layer stores the brief's definition exactly (readmitted_within_30d) plus a same-day flag, so the number is reproducible, and beside it a stricter comparison rate (inpatient discharge, known patient, not died or transferred, not a planned return, next inpatient admission within 30 days, only discharges at least 30 days before the end of the data). Both are reported side by side because the choice changes the ranking: at x4 the literal rate is 23.4-27.1% by specialty and the strict one 4.5-6.3%, and Oncology is highest under the literal rule but lowest under the strict one. I did not choose between them, because which visits count is a clinical and financial decision for Dr Mensah (ADR-003).
-- **Residual risk:** until a definition is agreed, neither rate should be used for penalty planning; the strict rate is one reasonable reading, not an agreed one.
+- **What I did about it:** the reporting layer stores the brief's definition exactly (readmitted_within_30d) plus a same-day flag, so the number is reproducible, and beside it a stricter comparison rate. A discharge counts towards the strict rate when it ends an inpatient stay of a known patient who did not die and was not transferred, at least 30 days before the end of the data. It counts as readmitted when the patient's next inpatient admission starts after the day of discharge and within 30 days. The exception is a discharge marked as a planned readmission: it stays in the count of discharges but can never count as readmitted, because the return was expected. Hospital-wide the literal rate is 24.2% and the strict one 5.4%. Both are reported side by side because the choice changes the ranking. By specialty the literal rate runs from 23.4% to 27.1% and the strict one from 4.5% to 6.3% (measured at x4; the same at every size, because the scaled data repeats the sample). Oncology is highest under the literal rule but lowest under the strict one. I did not choose between them, because which visits count is a clinical and financial decision for Dr Mensah (ADR-003).
+- **Residual risk:** until a definition is agreed, neither rate should be used for penalty planning; the strict rate is one reasonable reading, not an agreed one. It has two known gaps. First, it looks only at the patient's next inpatient admission, so if that is a same-day transfer, a later unplanned return within 30 days is missed. Second, the planned-return mark is on the discharge, so it cannot confirm that the next admission was the one that was planned.
 
-### F-02: Exact-duplicate bills overstate revenue - Severity: High
+### F-02: Exact-duplicate bills overstate revenue — Severity: High
 
 - **What it is:** bills repeated with the same encounter, amount, date and payer.
 - **How I detected it:** "exact-duplicate bills" and "bills per encounter" sections (419 encounters have two bills).
-- **Scale:** 420 extra bills, GH₵872,820.60 (0.33% of all charges).
+- **Scale:** 420 extra bills in the billing table. 419 of them sit on encounters that exist (GH₵870,114.83, 0.33% of all charges), which matches the 419 encounters with two bills. The other one (GH₵2,705.77) duplicates a bill with no visit, which revenue already leaves out (F-03).
 - **Effect on the client's number:** revenue by specialty and month is overstated by that amount, concentrated in the affected encounters.
 - **What I did about it:** kept in the reporting layer as recorded, because some repeats may be genuine repeat charges; counted and reported here.
-- **Residual risk:** revenue includes GH₵872,820.60 that may be double billing until the billing team confirms.
+- **Residual risk:** revenue includes GH₵870,114.83 that may be double billing until the billing team confirms.
 
-### F-03: Bills that belong to no visit - Severity: High
+### F-03: Bills that belong to no visit — Severity: High
 
 - **What it is:** bills whose encounter id does not exist in the encounter table.
 - **How I detected it:** diagnosis/01_relationship_checks.sql and "orphans with money attached".
@@ -71,7 +71,7 @@ Median of 5 warm runs (plus one cold run each; full method in measurement_report
 - **What I did about it:** these bills cannot be given a specialty or month, so the reporting layer leaves them out of revenue but counts them and their charge on every refresh; the totals reconcile exactly (source charge minus reporting charge equals the charge on these bills).
 - **Residual risk:** the money is visible but unattributed until the source of the broken links is fixed.
 
-### F-04: The same person under two patient ids - Severity: Medium
+### F-04: The same person under two patient ids — Severity: Medium
 
 - **What it is:** patient records sharing first name, last name and date of birth.
 - **How I detected it:** "same person, two patient ids?" section.
@@ -80,7 +80,7 @@ Median of 5 warm runs (plus one cold run each; full method in measurement_report
 - **What I did about it:** reported, not merged: deciding that two records are one person is a medical-records decision and name plus birth date is not proof.
 - **Residual risk:** small effect on distinct patient counts; readmissions may be slightly understated.
 
-### F-05: Dates that cannot be right - Severity: Medium
+### F-05: Dates that cannot be right — Severity: Medium
 
 - **What it is:** discharges before admission and encounters never discharged.
 - **How I detected it:** "dates that cannot be right" section.
@@ -89,7 +89,7 @@ Median of 5 warm runs (plus one cold run each; full method in measurement_report
 - **What I did about it:** kept as recorded and counted; never-discharged visits are excluded from readmission denominators by definition.
 - **Residual risk:** 180 readmission windows start on a date earlier than the admission.
 
-### F-06: Visits whose provider or patient does not exist - Severity: Medium
+### F-06: Visits whose provider or patient does not exist — Severity: Medium
 
 - **What it is:** encounters pointing at provider or patient ids missing from those tables.
 - **How I detected it:** diagnosis/01_relationship_checks.sql.
@@ -98,16 +98,16 @@ Median of 5 warm runs (plus one cold run each; full method in measurement_report
 - **What I did about it:** every encounter is kept; unknown providers point to an "Unknown provider" row and unknown patients are flagged, so totals still add up.
 - **Residual risk:** department-at-the-time is unknown for 240 visits.
 
-### F-07: Duplicate diagnosis rows and an unreliable "primary" flag - Severity: Medium
+### F-07: Duplicate diagnosis rows and an unreliable "primary" flag — Severity: Medium
 
 - **What it is:** the same diagnosis code recorded twice on one encounter; the primary flag is missing or repeated.
 - **How I detected it:** diagnosis count vs distinct encounter-code pairs; "primary diagnosis flag" section.
-- **Scale:** 2,100 duplicate rows; 2,806 encounters with no primary diagnosis, 1,515 with two or three.
+- **Scale:** 2,100 duplicate rows; 2,806 encounters with no primary diagnosis, 1,515 with two or three. The 2,806 are the same visits that have no bill: they have no diagnosis recorded at all.
 - **Effect on the client's number:** counting diagnosis-procedure pairs from raw rows counts some encounters twice; any "primary diagnosis only" report is unreliable.
 - **What I did about it:** the reporting layer keeps one row per encounter and code, and counts pairs as encounters having both codes; the primary flag is not relied on.
 - **Residual risk:** none for the four questions.
 
-### F-08: The encounter's specialty disagrees with its provider's - Severity: Low
+### F-08: The encounter's specialty disagrees with its provider's — Severity: Low
 
 - **What it is:** the specialty is stored on the encounter (written by the front end) and can also be derived from the provider.
 - **How I detected it:** "specialty stored twice" section.
@@ -116,18 +116,20 @@ Median of 5 warm runs (plus one cold run each; full method in measurement_report
 - **What I did about it:** used the encounter's own specialty, which is complete (no gaps, no broken links), unlike the provider route.
 - **Residual risk:** about 1% of visits may sit under a different specialty than their provider's.
 
-### F-09: Negative charges and payments above the charge - Severity: Low
+### F-09: Negative charges and payments above the charge — Severity: Low
 
-- **Scale:** 141 negative charges; 577 bills where paid exceeds charged.
+- **What it is:** bills with a charge below zero, and bills where the amount paid is more than the amount charged.
 - **How I detected it:** "money oddities" section.
+- **Scale:** 141 negative charges; 577 bills where paid exceeds charged.
 - **Effect on the client's number:** small; they may be legitimate refunds and adjustments.
 - **What I did about it:** kept as recorded; flagged for the billing team.
 - **Residual risk:** meaning unconfirmed.
 
-### F-10: Sex recorded ten different ways - Severity: Low
+### F-10: Sex recorded ten different ways — Severity: Low
 
-- **Scale:** F, f, Female, M, m, Male, 1, 2, U and blank.
+- **What it is:** the patient sex field holds ten different spellings and codes for what should be a few values.
 - **How I detected it:** free-text section.
+- **Scale:** F, f, Female, M, m, Male, 1, 2, U and blank.
 - **Effect on the client's number:** none of the four questions use it; any future split by sex would be wrong.
 - **What I did about it:** the reporting layer maps F/f/Female to F and M/m/Male to M; 1, 2, U and blank become Unknown, because the meaning of 1 and 2 is not documented.
 - **Residual risk:** about a third of patients have unknown sex in reports.

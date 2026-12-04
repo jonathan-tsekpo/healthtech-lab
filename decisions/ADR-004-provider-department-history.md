@@ -14,12 +14,16 @@ encounter after (data_findings.md, "Looked wrong, is not wrong").
 
 ## Decision
 
-`reporting.dim_provider` keeps one row per provider version (`provider_sk`, `valid_from`, `valid_to`,
-`is_current`), with a partial unique index (`dim_provider_one_current`) guaranteeing exactly one
-current row per provider. Each fact row stores the version valid on its admission date. From now on
-the nightly refresh records every change (close the old version, open a new one). On the first load,
-past history is reconstructed from encounters after the upgrade, and `history_source` labels how each
-version is known.
+I keep provider department history as a Type 2 dimension (`reporting.dim_provider`, one row per
+provider version) and link each encounter to the version valid on its admission date. From now on the
+nightly refresh records every change; for the past, the first load rebuilds history from encounters
+after the upgrade and labels how each version is known (`history_source`).
+
+### How it works
+
+- Each version has `provider_sk`, `valid_from`, `valid_to` and `is_current`; a change closes the old
+  version and opens a new one.
+- A partial unique index (`dim_provider_one_current`) guarantees exactly one current row per provider.
 
 ## How much history is recoverable (with evidence)
 
@@ -68,7 +72,7 @@ refresh_log records 492 versions after both run 1 and run 2, so a second run add
 
 - **How it would work:** report "department at the time" straight from `encounters.department_id`.
 - **Why it is attractive:** no reconstruction; it is what was recorded.
-- **Why partly used:** the fact table does keep the encounter's own `department_sk`, so the department
+- **Why rejected:** not as a replacement for provider history, though it is partly used: the fact table does keep the encounter's own `department_sk`, so the department
   of each visit after the upgrade is available directly. But it is empty for the first 10 months, and
   it answers "where did the visit happen", not "where did the provider belong", so it cannot replace
   provider history.

@@ -73,8 +73,12 @@ during the nightly refresh, not when the question is asked.
 | x4 | 1 min 04 s | 1 min 20 s | Identical totals; money reconciles exactly; health check GREEN |
 | x12 | 4 min 47 s | 6 min 34 s | Identical totals; money reconciles exactly; health check GREEN |
  
-Even at three times the default volume, the nightly refresh takes under 7 minutes, well inside an
-overnight window. Evidence: `results/refresh_runs.txt`.
+Run 2 is the realistic nightly figure. Run 1 loaded empty tables. Run 2, like every later night, first
+deletes all of the previous night's rows (1.66 million encounters and their diagnosis and procedure rows
+at x12) and writes the new ones beside them, which is why it is 25 to 37% slower. The durations run from
+the start of the refresh to its commit; the clean-up that follows (VACUUM and fresh statistics) was not
+timed separately. Even at three times the default volume, the rebuild takes under 7 minutes, well inside
+an overnight window. Evidence: `results/refresh_runs.txt`.
  
 ## Before / after
  
@@ -94,17 +98,32 @@ Median of five warm runs, milliseconds. Target: under 2,000 ms.
  
 ✗ = misses the 2-second target.
  
-**Would indexes alone have been enough? No.** On an indexed copy of the clinical tables, three of the
-four questions still miss the target at x12, and some are slower than before (Q2: 19.0 s against
-10.8 s). Each question builds totals across every encounter, so the database still reads all the rows:
-an index helps find a few rows quickly, not add up all of them. The indexes would also cost 359 MB at
-x12 and slow every write to the clinical system, which the brief does not allow to be touched in any case.
+**Would indexes alone have been enough? No.** On an indexed copy of the clinical tables, Q1, Q2 and Q4
+still miss the target at x12. The saved plans show why: for those three questions the database did not
+use the new indexes at all. It read every row, the same way as before, with the same plan and almost the
+same number of blocks (Q2: 50,176 blocks with indexes, 50,208 without). Each of these questions adds up
+every encounter in the period, and an index helps find a few rows quickly, not add up all of them. Only
+Q3 used an index at x12, and it improved from 2.3 s to 1.8 s, just inside the target. At x4 the indexes
+also helped Q2 (3.0 s to 2.4 s), still not enough to meet the target. The other gaps between the
+"before" and "indexes only" columns, such as Q2 at 10.8 s against 19.0 s, are run-to-run noise, not an
+effect of the indexes: the plans are identical and the two sets were timed six hours apart. The indexes
+would also cost 359 MB at x12 and slow every write to the clinical system, which the brief does not
+allow to be touched in any case.
  
 **Would the fact table alone have been enough? No.** One row per encounter removes the joins, but at
 x12 Q1 (distinct patients by specialty, month and visit type) still takes 6.7 s, and Q2 takes 3.5 s.
-Counting distinct patients over 1.66 million rows is expensive whatever the table looks like; the fact
-table is also wider than the clinical encounters table, so it has more to read (plans in
-`results/plans/`). This is why the answers are pre-computed (ADR-003): only the pre-computed tables meet
+The saved plans show two reasons. First, counting distinct patients means sorting every row, and that
+sort does not fit in the database's working memory (4 MB by default), so it spills to disk: about 25 MB
+in each of three processes ("external merge" in the Q1 plan, at both x4 and x12). Second, the fact table
+and the diagnosis bridge take up more than twice the space of the rows they hold. At x12 the fact table
+holds 186 MB of rows in 395 MB on disk, and the bridge holds 102 MB in 257 MB, while the clinical
+encounters table holds 132 MB in 143 MB. This is a side effect of the refresh. It deletes and reloads
+every row in one transaction (ADR-005), so the new rows cannot reuse the old rows' space until the
+clean-up after the commit. The clean-up frees that space for the next night's reload, so the tables
+should stay at about this size rather than keep growing (expected, not measured: only two refreshes
+were run). These timings are therefore what an analyst querying the fact table would actually get.
+Compacting the tables would shorten the reads but not remove the disk sort, and the clinical encounters
+table, which has no wasted space, still takes 4.8 s for the same question. This is why the answers are pre-computed (ADR-003): only the pre-computed tables meet
 the target for all four questions at both sizes.
  
 ## Caveats

@@ -21,12 +21,18 @@ Measured medians at x12 (3x default), from results/measurements.md:
 
 ## Decision
 
-On every refresh, in the same transaction as the fact table, compute:
+On every refresh, in the same transaction as the fact table, I pre-compute two readmission flags on each
+encounter and two answer tables: `agg_specialty_month` for Q1, Q3 and Q4, and `agg_dx_px_pairs` for Q2.
+The four reporting queries read only these answer tables.
+
+### How it works
 
 - the readmission flags on each encounter: `readmitted_within_30d` (the brief's rule, literally) and
-  `strict_index` / `readmitted_strict` (inpatient discharge, known patient, not died or transferred,
-  not a planned return, next *inpatient* admission within 30 days, and only discharges at least
-  30 days before the end of the data);
+  `strict_index` / `readmitted_strict`. Counted discharges: inpatient stays of known patients who did
+  not die and were not transferred, at least 30 days before the end of the data. Readmitted: the next
+  *inpatient* admission starts after the discharge day and within 30 days. A discharge marked as a
+  planned readmission stays among the counted discharges but cannot count as readmitted
+  (data_findings.md F-01);
 - `agg_specialty_month` (specialty x month x visit type: encounters, distinct patients, discharges,
   readmissions under both rules, charge, paid);
 - `agg_dx_px_pairs` (diagnosis x procedure: number of encounters having both).
@@ -55,8 +61,10 @@ On every refresh, in the same transaction as the fact table, compute:
 - **How it would work:** add indexes to the clinical tables and run the four questions there.
 - **Why it is attractive:** no new tables, no refresh.
 - **Why rejected:** the clinical schema must not be touched. Tested on a copy (schema `idx_test`), it
-  also does not work: at x12 all four questions still take 1.8 to 19.0 s, Q1, Q2 and Q4 get *slower*
-  than without indexes, and the indexes take 359 MB.
+  also does not work: at x12 Q1, Q2 and Q4 still miss the target, because the database does not use
+  the indexes for them. Each of those questions adds up every encounter, so it reads every row as
+  before (the saved plans are the same with and without indexes). Only Q3 uses an index, going from
+  2.3 s to 1.8 s. The indexes take 359 MB.
 
 ## Consequences
 

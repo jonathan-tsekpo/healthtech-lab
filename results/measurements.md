@@ -1,3 +1,7 @@
+> **Note:** the 08:31 (x12) and 09:22 (x4) runs below were taken before the scaled databases were
+> rebuilt and are superseded. The figures quoted in measurement_report.md are from the 10:23/10:24
+> (before) and 16:06/16:09 (indexes only, fact table only, reporting layer) runs. Earlier runs are kept
+> as a record of run-to-run variation.
 
 ### x12 (3x) - healthtech_x12 - 2026-12-03 08:31
 

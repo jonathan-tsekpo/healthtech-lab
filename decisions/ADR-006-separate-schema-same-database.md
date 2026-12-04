@@ -41,5 +41,15 @@ schema.
 ## What this survives
 
 A change request for new reports: new tables or queries are added to `reporting` without touching
-`clinical`. Measured evidence: the clinical schema's tables, row counts and indexes are unchanged
-after every refresh (results/refresh_runs.txt; source counts = fact counts at x4 and x12).
+`clinical`.
+
+Evidence that the clinical schema is only read:
+
+- no script in `reporting/` writes to it: there is no INSERT, UPDATE, DELETE, ALTER, CREATE INDEX,
+  TRUNCATE or DROP aimed at a `clinical.` table;
+- after every refresh and test, the clinical schema at x4 and x12 still has only the eight primary-key
+  indexes created by `schema.sql`, because the indexes-only test ran on a copy (`idx_test`);
+- the encounter count and total charge the refresh read from the source are identical on both runs at
+  both sizes, and equal to what was loaded (results/refresh_runs.txt).
+
+These were checked after the refreshes, not by a before-and-after snapshot of each one.

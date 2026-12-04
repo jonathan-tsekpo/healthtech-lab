@@ -18,9 +18,10 @@ SELECT
   CASE
     WHEN (SELECT count(*) FROM last_ok) = 0                         THEN 'RED: no successful refresh on record'
     WHEN (SELECT n FROM stuck) > 0                                  THEN 'RED: a refresh started over 2 hours ago and never finished'
-    WHEN (SELECT finished_at FROM last_ok) < now() - interval '26 hours' THEN 'AMBER: numbers are more than a day old'
     WHEN (SELECT fact_rows FROM last_ok) <> (SELECT source_encounters FROM last_ok) THEN 'RED: last refresh lost encounters'
     WHEN abs((SELECT source_charge - fact_charge - orphan_bill_charge FROM last_ok)) > 0.01 THEN 'RED: money does not reconcile'
+    -- AMBER comes after every RED check, so stale numbers that also fail to reconcile show RED
+    WHEN (SELECT finished_at FROM last_ok) < now() - interval '26 hours' THEN 'AMBER: numbers are more than a day old'
     ELSE 'GREEN: numbers are current and reconcile with the clinical system'
   END                                                                 AS status,
   (SELECT finished_at FROM last_ok)                                   AS last_successful_refresh,

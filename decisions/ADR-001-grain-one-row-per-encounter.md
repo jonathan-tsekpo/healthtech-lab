@@ -15,7 +15,7 @@ and revenue by specialty by month. The finest thing each question is about is a 
 - Q3 compares one encounter with the same patient's next one.
 - Q4 money is recorded per bill, but bills and encounters are not one-to-one: some encounters
   have no bill, 419 have two or more (results/findings_counts.txt), and 311 bills point at no
-  encounter at all (data_findings.md F-02, F-03).
+  encounter at all (data_findings.md F-03).
 
 ## Decision
 
@@ -62,7 +62,7 @@ pre-computed readmission flags.
   was disputed, payment timing per bill), it cannot be answered from this table and a bill-level fact
   table would need to be added beside it. Nothing already built would have to change.
 - **What would make me revisit this:** a question about individual bill lines or payments; or finance
-  deciding that the 420 duplicate bills must be removed, in which case the sum would be taken over
+  deciding that the 419 duplicate bills inside revenue must be removed, in which case the sum would be taken over
   de-duplicated bills.
 
 ## What this survives

@@ -14,10 +14,11 @@ and its "primary" flag is missing on 2,806 encounters and repeated on 1,515 (dat
 
 ## Decision
 
-`bridge_encounter_diagnosis` and `bridge_encounter_procedure` hold one row per encounter per
-cleaned code. Question 2 is answered as a **count of encounters that have both codes**
-(`agg_dx_px_pairs`), never as money. Revenue is always summed from `fact_encounter`, which has one
-row per encounter, so the bridges can never multiply it.
+I attach diagnoses and procedures to encounters through two bridge tables
+(`bridge_encounter_diagnosis`, `bridge_encounter_procedure`), each holding one row per encounter per
+cleaned code, and answer Question 2 as a **count of encounters that have both codes**
+(`agg_dx_px_pairs`), never as money. Revenue is always summed from `fact_encounter`, which has one row
+per encounter, so the bridges can never multiply it.
 
 ## Alternatives considered
 
