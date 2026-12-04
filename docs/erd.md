@@ -5,8 +5,8 @@ Crow's Foot notation. Read each line as a sentence, e.g. "one patient has zero o
 **Source of truth:** the Mermaid code in this file (version-controlled, rendered by GitHub).
 **Images** for reading outside GitHub are generated from that same code, so they cannot drift apart:
 
-- [Source system (clinical schema)](images/erd_source_clinical.png)
-- [Reporting layer (star schema)](images/erd_reporting_star.png)
+- [Source system (clinical schema)](images/erd_source_clinical.png): the eight clinical tables as extracted, with the relationships the data implies (none is declared as a foreign key).
+- [Reporting layer (star schema)](images/erd_reporting_star.png): one row per encounter in `fact_encounter`, joined to date, specialty, department, provider (Type 2, one row per version) and patient, with bridges to diagnoses and procedures.
 
 Regenerate after any schema change:
 `npx @mermaid-js/mermaid-cli -i <diagram>.mmd -o docs/images/<name>.png -s 2 -b white`

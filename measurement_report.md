@@ -39,7 +39,7 @@ designs; the designs were then measured against it.
 - **Four designs compared, same four questions:**
   1. *Before:* the clinical schema as it is (`queries/source/`).
   2. *Indexes only:* an indexed copy of the clinical tables in schema `idx_test` (`queries/indexes_only/`;
-     built by `reporting/04_indexes_only_test.sql`). The clinical schema itself was not altered.
+     built by `bench/indexes_only_test.sql`). The clinical schema itself was not altered.
   3. *Fact table only:* the reporting layer's one-row-per-encounter table without the pre-computed
      answer tables (`queries/reporting_fact/`).
   4. *After:* the reporting layer as delivered, reading the pre-computed answer tables (`queries/reporting/`).

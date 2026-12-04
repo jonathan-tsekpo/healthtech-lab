@@ -4,6 +4,12 @@
 -- For each one: child rows, rows with an empty id, rows pointing at a parent
 -- that does not exist (orphans).
 --
+-- How the reporting layer handles what this finds (reporting/02_refresh.sql):
+--   * unknown provider_id (240 encounters): kept, linked to the "Unknown provider" row (provider_sk -1);
+--   * unknown patient_id (95 encounters): kept, flagged patient_known = false, left out of readmission rates;
+--   * empty department_id (57,434, all before the 2025-07-01 upgrade): kept, department_sk -1;
+--   * bills with no encounter (311): left out of revenue, counted in refresh_log.
+--
 -- Run on the shipped sample (factor 1):
 --   docker compose exec db psql -U healthtech -d healthtech -f diagnosis/01_relationship_checks.sql
 

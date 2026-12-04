@@ -1,0 +1,7 @@
+# Nightly reporting refresh at 02:00, then the health check (Linux/macOS host running Docker).
+# Install:  crontab schedule/refresh_nightly.cron   (adds this job to the current user's crontab;
+#           merge by hand with `crontab -e` if the user already has jobs).
+# Assumes the repo is at $HOME/healthtech-lab; change the cd if it lives elsewhere.
+# Output is appended to logs/refresh.log (git-ignored).
+# m h dom mon dow  command
+0 2 * * * cd "$HOME/healthtech-lab" && mkdir -p logs && docker compose exec -T db psql -U healthtech -d healthtech -v ON_ERROR_STOP=1 -f reporting/02_refresh.sql >> logs/refresh.log 2>&1 && docker compose exec -T db psql -U healthtech -d healthtech -v ON_ERROR_STOP=1 -f reporting/03_health_check.sql >> logs/refresh.log 2>&1

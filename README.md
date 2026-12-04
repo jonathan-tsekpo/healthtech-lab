@@ -31,11 +31,12 @@ Evidence produced by the scripts is in `results/` (findings counts, refresh runs
 | `reporting/01_ddl.sql` | Reporting layer DDL. |
 | `reporting/02_refresh.sql` | Load / refresh logic (idempotent, one transaction, advisory lock, refresh log). |
 | `reporting/03_health_check.sql` | Improvement beyond the brief: trust check before a meeting. |
-| `reporting/04_indexes_only_test.sql` | Builds the indexed copy for the indexes-only comparison. |
+| `bench/indexes_only_test.sql` | Benchmark harness (not part of the reporting layer): builds the indexed copy for the indexes-only comparison; runs only on the x4/x12 test databases. |
+| `schedule/` | The nightly 02:00 job: a cron line (Linux/macOS) and a script that registers the Windows scheduled task. |
 | `results/` | Evidence: findings_counts.txt, refresh_runs.txt, review_checks.txt, measurements.md/.csv, plans/. |
 | `practice/` | Learning Path exercises; `10_refresh_practice.sql` reproduces the two-refresh race. |
 | `tools/measure.py` | Measurement script: 1 cold + N warm runs; median, p95, worst; plans saved. |
-| `docs/erd.md`, `docs/images/` | ERD of the source system and of the reporting layer (Mermaid source, with PNG exports). |
+| `docs/erd.md`, `docs/images/` | ERDs (Mermaid source, with PNG exports). `erd_source_clinical.png`: the clinical schema as extracted, 8 tables, no foreign keys declared. `erd_reporting_star.png`: the reporting star, one row per encounter in `fact_encounter`, with date, specialty, department, Type 2 provider and patient dimensions, and diagnosis/procedure bridges. |
 | `data_findings.md` | Deliverable 1 findings memo. |
 | `measurement_report.md` | Before/after timings at default scale and 3x. |
 | `decisions/` | ADRs and the NoSQL memo. |
@@ -60,16 +61,25 @@ docker compose exec -w /work/scaled/x4 db psql -U healthtech -d healthtech_x4 -v
 # reporting layer
 docker compose exec -T db psql -U healthtech -d healthtech_x4 -v ON_ERROR_STOP=1 -f reporting/01_ddl.sql
 docker compose exec -T db psql -U healthtech -d healthtech_x4 -v ON_ERROR_STOP=1 -f reporting/02_refresh.sql
-docker compose exec -T db psql -U healthtech -d healthtech_x4 -f reporting/03_health_check.sql
+docker compose exec -T db psql -U healthtech -d healthtech_x4 -v ON_ERROR_STOP=1 -f reporting/03_health_check.sql
 
-# measurements
-python tools/measure.py --db healthtech_x4 --label "x4 (default)" "queries/source/*.sql" "queries/reporting/*.sql"
+# measurements: all four designs at both sizes (the indexes-only set needs the indexed copy first)
+docker compose exec -T db psql -U healthtech -d healthtech_x4  -v ON_ERROR_STOP=1 -f bench/indexes_only_test.sql
+docker compose exec -T db psql -U healthtech -d healthtech_x12 -v ON_ERROR_STOP=1 -f bench/indexes_only_test.sql
+python tools/measure.py --db healthtech_x4  --label "x4 (default)" "queries/source/*.sql" "queries/indexes_only/*.sql" "queries/reporting_fact/*.sql" "queries/reporting/*.sql"
+python tools/measure.py --db healthtech_x12 --label "x12 (3x)"     "queries/source/*.sql" "queries/indexes_only/*.sql" "queries/reporting_fact/*.sql" "queries/reporting/*.sql"
 ```
+
+On bash (Linux/macOS) the steps are the same except the first line: `cp .env.example .env`.
+All `docker compose` and `python` commands are identical in both shells.
 
 ## Refresh schedule
 
-`reporting/02_refresh.sql` runs **nightly at 02:00** (outside clinical hours), e.g. Windows Task
-Scheduler or cron calling the command above. It is safe to re-run after a failure, and a second
+`reporting/02_refresh.sql` runs **nightly at 02:00** (outside clinical hours), followed by the health
+check. The job definitions are in `schedule/`: `refresh_nightly.cron` for a Linux/macOS host
+(`crontab schedule/refresh_nightly.cron`) and `register_windows_task.ps1` for Windows
+(`powershell -ExecutionPolicy Bypass -File schedule/register_windows_task.ps1`). Neither is installed
+yet: switching the schedule on is one command for the hospital's team. It is safe to re-run after a failure, and a second
 copy started while one is running exits without changes. Before a meeting, run
 `reporting/03_health_check.sql`: GREEN means the numbers are current and reconcile.
 
@@ -85,7 +95,7 @@ deterministic.
 Handle it with care:
 
 - **Disk:** the CSVs under `scaled/` took 812 MB for both sizes together (factor 4 and factor 12). They are build artefacts:
-  git-ignored, never committed, and safe to delete once loaded (`Remove-Item -Recurse scaled`).
+  git-ignored, never committed, and safe to delete once loaded (`Remove-Item -Recurse scaled` in PowerShell, `rm -rf scaled` in bash).
 - **Personal fields:** the copies carry the same names and dates of birth as the source extract. Run it
   only on a test machine, never alongside production, and mask names and birth dates first if the
   scaled data will leave that machine.

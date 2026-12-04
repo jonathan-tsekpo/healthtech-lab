@@ -3,3 +3,4 @@ scaled/
 data/
 __pycache__/
 *.log
+logs/
