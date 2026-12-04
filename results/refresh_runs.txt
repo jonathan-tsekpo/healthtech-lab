@@ -1,0 +1,158 @@
+﻿===== healthtech_x4 : build =====
+--- refresh run 1 ---
+SET
+INSERT 0 1
+BEGIN
+INSERT 0 823
+INSERT 0 12
+INSERT 0 33
+INSERT 0 162080
+INSERT 0 37
+INSERT 0 15
+SELECT 318
+INSERT 0 492
+DELETE 0
+DELETE 0
+DELETE 0
+INSERT 0 554752
+INSERT 0 1014048
+INSERT 0 505508
+DELETE 0
+INSERT 0 864
+DELETE 0
+INSERT 0 555
+UPDATE 1
+COMMIT
+VACUUM
+VACUUM
+VACUUM
+ANALYZE
+ANALYZE
+ANALYZE
+ run_id |  status   | source_encounters | fact_rows | source_charge |  fact_charge  | orphan_bills_excluded | orphan_bill_charge | provider_versions |    duration     
+--------+-----------+-------------------+-----------+---------------+---------------+-----------------------+--------------------+-------------------+-----------------
+      1 | succeeded |            554752 |    554752 | 1061096828.04 | 1058552117.80 |                  1244 |         2544710.24 |               492 | 00:01:03.728085
+
+--- refresh run 2 (must match run 1) ---
+SET
+INSERT 0 1
+BEGIN
+INSERT 0 0
+INSERT 0 12
+INSERT 0 33
+INSERT 0 162080
+INSERT 0 37
+INSERT 0 15
+SELECT 318
+UPDATE 0
+INSERT 0 0
+DELETE 1014048
+DELETE 505508
+DELETE 554752
+INSERT 0 554752
+INSERT 0 1014048
+INSERT 0 505508
+DELETE 864
+INSERT 0 864
+DELETE 555
+INSERT 0 555
+UPDATE 1
+COMMIT
+VACUUM
+VACUUM
+VACUUM
+ANALYZE
+ANALYZE
+ANALYZE
+ run_id |  status   | source_encounters | fact_rows | source_charge |  fact_charge  | orphan_bills_excluded | orphan_bill_charge | provider_versions |    duration     
+--------+-----------+-------------------+-----------+---------------+---------------+-----------------------+--------------------+-------------------+-----------------
+      2 | succeeded |            554752 |    554752 | 1061096828.04 | 1058552117.80 |                  1244 |         2544710.24 |               492 | 00:01:20.489542
+
+                              status                               |   last_successful_refresh    | hours_old | encounters_in_reports | new_encounters_since_refresh | bills_with_no_visit_excluded | charge_on_those_bills | refreshes_skipped_last_7_days 
+-------------------------------------------------------------------+------------------------------+-----------+-----------------------+------------------------------+------------------------------+-----------------------+-------------------------------
+ GREEN: numbers are current and reconcile with the clinical system | 2026-12-03 15:28:36.29672+00 |       0.0 |                554752 |                            0 |                         1244 |            2544710.24 |                             0
+
+ run_id |  status   |          started_at           |    duration     | fact_rows |      message      
+--------+-----------+-------------------------------+-----------------+-----------+-------------------
+      2 | succeeded | 2026-12-03 15:27:15.807178+00 | 00:01:20.489542 |    554752 | refresh completed
+      1 | succeeded | 2026-12-03 15:26:10.105183+00 | 00:01:03.728085 |    554752 | refresh completed
+
+===== healthtech_x12 : build =====
+--- refresh run 1 ---
+SET
+INSERT 0 1
+BEGIN
+INSERT 0 823
+INSERT 0 12
+INSERT 0 33
+INSERT 0 486240
+INSERT 0 37
+INSERT 0 15
+SELECT 318
+INSERT 0 492
+DELETE 0
+DELETE 0
+DELETE 0
+INSERT 0 1664256
+INSERT 0 3042144
+INSERT 0 1516524
+DELETE 0
+INSERT 0 864
+DELETE 0
+INSERT 0 555
+UPDATE 1
+COMMIT
+VACUUM
+VACUUM
+VACUUM
+ANALYZE
+ANALYZE
+ANALYZE
+ run_id |  status   | source_encounters | fact_rows | source_charge |  fact_charge  | orphan_bills_excluded | orphan_bill_charge | provider_versions |    duration     
+--------+-----------+-------------------+-----------+---------------+---------------+-----------------------+--------------------+-------------------+-----------------
+      1 | succeeded |           1664256 |   1664256 | 3183290484.12 | 3175656353.40 |                  3732 |         7634130.72 |               492 | 00:04:47.414589
+
+--- refresh run 2 (must match run 1) ---
+SET
+INSERT 0 1
+BEGIN
+INSERT 0 0
+INSERT 0 12
+INSERT 0 33
+INSERT 0 486240
+INSERT 0 37
+INSERT 0 15
+SELECT 318
+UPDATE 0
+INSERT 0 0
+DELETE 3042144
+DELETE 1516524
+DELETE 1664256
+INSERT 0 1664256
+INSERT 0 3042144
+INSERT 0 1516524
+DELETE 864
+INSERT 0 864
+DELETE 555
+INSERT 0 555
+UPDATE 1
+COMMIT
+VACUUM
+VACUUM
+VACUUM
+ANALYZE
+ANALYZE
+ANALYZE
+ run_id |  status   | source_encounters | fact_rows | source_charge |  fact_charge  | orphan_bills_excluded | orphan_bill_charge | provider_versions |    duration     
+--------+-----------+-------------------+-----------+---------------+---------------+-----------------------+--------------------+-------------------+-----------------
+      2 | succeeded |           1664256 |   1664256 | 3183290484.12 | 3175656353.40 |                  3732 |         7634130.72 |               492 | 00:06:33.812493
+
+                              status                               |    last_successful_refresh    | hours_old | encounters_in_reports | new_encounters_since_refresh | bills_with_no_visit_excluded | charge_on_those_bills | refreshes_skipped_last_7_days 
+-------------------------------------------------------------------+-------------------------------+-----------+-----------------------+------------------------------+------------------------------+-----------------------+-------------------------------
+ GREEN: numbers are current and reconcile with the clinical system | 2026-12-03 15:40:10.016297+00 |       0.0 |               1664256 |                            0 |                         3732 |            7634130.72 |                             0
+
+ run_id |  status   |          started_at           |    duration     | fact_rows |      message      
+--------+-----------+-------------------------------+-----------------+-----------+-------------------
+      2 | succeeded | 2026-12-03 15:33:36.203804+00 | 00:06:33.812493 |   1664256 | refresh completed
+      1 | succeeded | 2026-12-03 15:28:43.049042+00 | 00:04:47.414589 |   1664256 | refresh completed
+
