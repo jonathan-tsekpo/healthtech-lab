@@ -19,7 +19,7 @@ and revenue by specialty by month. The finest thing each question is about is a 
 
 ## Decision
 
-One row in `reporting.fact_encounter` is one clinical encounter, with that encounter's bills summed
+I set the grain of `reporting.fact_encounter` at one row per clinical encounter, with that encounter's bills summed
 onto it (`charge_amount`, `paid_amount`), the provider version valid on the admission date, and
 pre-computed readmission flags.
 

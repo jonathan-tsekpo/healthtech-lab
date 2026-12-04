@@ -55,3 +55,7 @@ One small table, a few lines at the end of the refresh to record counts and tota
 computes, and one read-only query that runs in a fraction of a second. No new product, no change to
 the clinical system, and no extra job to schedule: the check can be run by hand or added to the same
 2 a.m. schedule after the refresh.
+
+Known limit: a refresh that crashes part-way is reported as "never finished" once it is 2 hours old,
+not as "failed"; until then the check stays GREEN, which is correct, because yesterday's numbers are
+still intact.

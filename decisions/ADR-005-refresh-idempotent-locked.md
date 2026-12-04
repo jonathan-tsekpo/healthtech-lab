@@ -8,7 +8,7 @@
 
 The reporting layer is refreshed nightly at 02:00 while someone may be reading it. A run can fail
 halfway, and a manual run can overlap the scheduled one. A practice test showed what overlap does:
-two delete-and-reload refreshes running at the same time doubled the totals (practice/10: 100 rows
+two delete-and-reload refreshes running at the same time doubled the totals (practice/10_refresh_practice.sql: 100 rows
 became 200, revenue 10,000 became 20,000), even though each refresh alone was idempotent.
 
 ## Decision
@@ -80,8 +80,8 @@ reconciliation of encounters and money before it commits.
 - **What this costs:** a skipped or failed run means numbers one day older (a late number rather than a
   wrong one); the full rebuild takes 64 to 80 s at x4 and 4 min 47 s to 6 min 34 s at x12, and grows
   with the data. Because every row is deleted and reloaded in one transaction, the fact and bridge
-  tables take up about twice the space of the rows they hold (x12: 395 MB for 186 MB of rows), which
-  slows any query that reads them directly (measurement_report.md). The pre-computed answer tables are
+  tables take up about twice the space of the rows they hold (x12: 395 MB for 186 MB of rows;
+  results/review_checks.txt), which slows any query that reads them directly (measurement_report.md). The pre-computed answer tables are
   small and are not affected.
 - **What it costs the client if I am wrong:** if the refresh silently stopped running, reports would go
   stale without anyone noticing. Guard: the health check (reporting/03_health_check.sql, the

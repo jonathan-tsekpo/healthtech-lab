@@ -71,7 +71,7 @@ The four reporting queries read only these answer tables.
 - **What this buys:** every answer in under 3 ms at both volumes, about 970 to 21,600 times faster
   than the clinical schema at x12; and both readmission rates side by side, because the choice of rule
   changes which specialty looks worst (at x4 Oncology is highest under the literal rule at 27.1% and
-  lowest under the strict one at 4.5%; Orthopaedics is highest under the strict rule at 6.3%).
+  lowest under the strict one at 4.5%; Orthopaedics is highest under the strict rule at 6.3%; results/review_checks.txt).
 - **What this costs:** a nightly rebuild (x4: 64 to 80 s; x12: 4 min 47 s to 6 min 34 s); numbers are
   as fresh as last night's refresh; two more tables to keep in step with the fact table.
 - **What it costs the client if I am wrong:** if the answer tables were built wrongly, every report

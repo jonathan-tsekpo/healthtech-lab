@@ -2,7 +2,7 @@
 --
 --   docker compose exec -T db psql -U healthtech -d healthtech_x4 -v ON_ERROR_STOP=1 -f reporting/02_refresh.sql
 --
--- Design (see decisions/ADR-003 and ADR-005):
+-- Design (see decisions/ADR-003-what-is-precomputed.md and decisions/ADR-005-refresh-idempotent-locked.md):
 --   * Only ONE refresh at a time: an advisory lock is taken first; a second run
 --     finds it held, logs "skipped" and exits without touching anything.
 --   * Everything that changes report data happens in ONE transaction, so a reader
@@ -187,7 +187,7 @@ SELECT o.encounter_id,
        coalesce(o.discharge_date IS NOT NULL AND o.next_adm BETWEEN o.discharge_date AND o.discharge_date + 30, false),
        coalesce(o.discharge_date IS NOT NULL AND o.next_adm = o.discharge_date, false),
        ip.next_ip,
-       -- STRICTER READMISSION RATE (decision 5). Counts as a discharge when: inpatient stay, discharge
+       -- STRICTER READMISSION RATE (ADR-003, data_findings.md F-01). Counts as a discharge when: inpatient stay, discharge
        -- not before admission, patient exists, not expired or transferred, and discharged at least
        -- 30 days before the end of the extract (so a return could be observed).
        (lower(trim(o.visit_type)) = 'inpatient'

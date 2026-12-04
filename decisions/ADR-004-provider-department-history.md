@@ -72,10 +72,9 @@ refresh_log records 492 versions after both run 1 and run 2, so a second run add
 
 - **How it would work:** report "department at the time" straight from `encounters.department_id`.
 - **Why it is attractive:** no reconstruction; it is what was recorded.
-- **Why rejected:** not as a replacement for provider history, though it is partly used: the fact table does keep the encounter's own `department_sk`, so the department
-  of each visit after the upgrade is available directly. But it is empty for the first 10 months, and
-  it answers "where did the visit happen", not "where did the provider belong", so it cannot replace
-  provider history.
+- **Why rejected:** it cannot replace provider history: it is empty for the first 10 months, and it
+  records where the visit happened, not which department the provider belonged to. It is still used
+  where it fits: the fact table keeps each visit's own department (`department_sk`).
 
 ## Consequences
 

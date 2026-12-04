@@ -10,7 +10,7 @@ An encounter has zero to many diagnoses and zero to many procedures (distributio
 results/relationship_checks.txt). Joining both to an encounter multiplies rows: an encounter with
 4 diagnoses and 3 procedures becomes 12 rows, so any money summed through that join is counted
 12 times. The raw diagnosis table also records the same code twice on one encounter 2,100 times,
-and its "primary" flag is missing on 2,806 encounters and repeated on 1,515 (data_findings.md F-07).
+and its "primary" flag is repeated on 1,515 encounters (data_findings.md F-07).
 
 ## Decision
 
@@ -27,8 +27,7 @@ per encounter, so the bridges can never multiply it.
 - **How it would work:** one diagnosis column on the fact table, no bridge.
 - **Why it is attractive:** no many-to-many join; simpler queries.
 - **Why rejected:** Q2 asks which diagnoses and procedures go together, which needs all of them; and
-  the primary flag is unreliable (missing on 2,806 encounters, repeated on 1,515), so "the primary
-  diagnosis" is not even well defined in this data.
+  the primary flag is not reliable everywhere (1,515 encounters have two or three primaries).
 
 ### Alternative B: a finer fact grain (one row per encounter per diagnosis)
 

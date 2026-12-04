@@ -23,7 +23,7 @@ Evidence produced by the scripts is in `results/` (findings counts, refresh runs
 | `docker-compose.yml`, `.env.example` | PostgreSQL 16, 1 CPU, 1 GB, shared_buffers=128MB. Password only in `.env` (git-ignored). |
 | `schema.sql`, `load.sql` | Clinical extract scripts as provided (not modified). The CSVs in `data/` come from the lab bundle and are **not committed**: they are treated as patient data. |
 | `scale_up.py`, `requirements.txt` | Stand-in scale script (the bundle did not include one): copies patient-level data N times with shifted ids. Default factor 4, 3x = factor 12. Needs pandas (`pip install -r requirements.txt`). See "Scaled test data" below. |
-| `diagnosis/` | Deliverable 1 queries: relationship checks and findings counts. |
+| `diagnosis/` | Deliverable 1 queries: relationship checks and findings counts; `03_review_checks.sql` produces the evidence for figures added in the final review. |
 | `queries/source/` | The four questions against the clinical schema as-is (before). |
 | `queries/reporting/` | The four questions against the reporting layer (after). |
 | `queries/reporting_fact/` | Same, from the fact table without pre-computed tables (what pre-computing bought). |
@@ -32,7 +32,7 @@ Evidence produced by the scripts is in `results/` (findings counts, refresh runs
 | `reporting/02_refresh.sql` | Load / refresh logic (idempotent, one transaction, advisory lock, refresh log). |
 | `reporting/03_health_check.sql` | Improvement beyond the brief: trust check before a meeting. |
 | `reporting/04_indexes_only_test.sql` | Builds the indexed copy for the indexes-only comparison. |
-| `results/` | Evidence: findings_counts.txt, refresh_runs.txt, measurements.md/.csv, plans/. |
+| `results/` | Evidence: findings_counts.txt, refresh_runs.txt, review_checks.txt, measurements.md/.csv, plans/. |
 | `practice/` | Learning Path exercises; `10_refresh_practice.sql` reproduces the two-refresh race. |
 | `tools/measure.py` | Measurement script: 1 cold + N warm runs; median, p95, worst; plans saved. |
 | `docs/erd.md`, `docs/images/` | ERD of the source system and of the reporting layer (Mermaid source, with PNG exports). |
@@ -95,7 +95,7 @@ Handle it with care:
 
 ## AI use
 
-I used an AI assistant (Claude) to explain concepts, draft SQL, scripts and the written documents from
+I used an AI assistant to explain some difficult concepts practically, draft SQL, scripts and some of the written documents from
 my decisions, and check figures; every design decision and its reasoning are my own, every result was
 produced by running the code on my machine, and I have reviewed every file and can explain it.
 

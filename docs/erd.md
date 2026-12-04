@@ -199,7 +199,7 @@ Pre-computed tables built from the fact table on every refresh (not drawn as rel
 readmissions, charged, paid, and the stricter rate's discharges and readmissions) and `agg_dx_px_pairs` (diagnosis x procedure: encounters with both).
 `refresh_log` records every refresh run.
 
-### Deliberate denormalisation in the star (LO1)
+### Deliberate denormalisation in the star
 
 | Copied value | What it buys | What keeps it in step | If copies disagree |
 |---|---|---|---|

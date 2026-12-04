@@ -4,7 +4,7 @@
 --
 --   docker compose exec -T db psql -U healthtech -d healthtech_x4 -v ON_ERROR_STOP=1 -f reporting/01_ddl.sql
 --
--- Grain of the central table: ONE ROW PER ENCOUNTER (see decisions/ADR-001).
+-- Grain of the central table: ONE ROW PER ENCOUNTER (see decisions/ADR-001-grain-one-row-per-encounter.md).
 
 DROP SCHEMA IF EXISTS reporting CASCADE;
 CREATE SCHEMA reporting;

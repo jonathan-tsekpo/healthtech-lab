@@ -13,7 +13,7 @@ this year.
 
 ## Decision
 
-The reporting layer lives in its own schema, `reporting`, inside the same database as the clinical
+I put the reporting layer in its own schema, `reporting`, inside the same database as the clinical
 schema. It only reads the clinical tables; it creates, changes and indexes nothing in the clinical
 schema.
 

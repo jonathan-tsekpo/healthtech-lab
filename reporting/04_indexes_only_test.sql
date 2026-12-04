@@ -1,4 +1,4 @@
--- 04_indexes_only_test.sql - LO5: "would adding indexes alone have been enough?"
+-- 04_indexes_only_test.sql - "would adding indexes alone have been enough?"
 -- Builds a COPY of the clinical tables in schema idx_test and indexes the copy.
 -- The clinical schema itself is never altered.
 --
