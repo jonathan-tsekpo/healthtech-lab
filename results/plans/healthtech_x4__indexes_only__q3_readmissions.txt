@@ -1,0 +1,29 @@
+                                                                                                                                                              QUERY PLAN                                                                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=46272.06..46272.09 rows=12 width=62) (actual time=691.696..691.700 rows=12 loops=1)
+   Sort Key: (round(((100.0 * (count(*) FILTER (WHERE ((e.discharge_date IS NOT NULL) AND ((lead(e.admission_date) OVER (?)) >= e.discharge_date) AND ((lead(e.admission_date) OVER (?)) <= (e.discharge_date + 30)))))::numeric) / (NULLIF(count(*) FILTER (WHERE (e.discharge_date IS NOT NULL)), 0))::numeric), 2)) DESC NULLS LAST
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=2740
+   ->  HashAggregate  (cost=46271.54..46271.84 rows=12 width=62) (actual time=691.655..691.668 rows=12 loops=1)
+         Group Key: s.specialty_name
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=2737
+         ->  Hash Left Join  (cost=1.70..37950.26 rows=554752 width=22) (actual time=0.055..538.530 rows=554752 loops=1)
+               Hash Cond: (e.specialty_id = s.specialty_id)
+               Buffers: shared hit=2737
+               ->  WindowAgg  (cost=0.42..30430.95 rows=554752 width=24) (actual time=0.030..434.539 rows=554752 loops=1)
+                     Buffers: shared hit=2736
+                     ->  Index Only Scan using encounters_patient_id_admission_date_encounter_id_discharge_idx on encounters e  (cost=0.42..19335.91 rows=554752 width=20) (actual time=0.021..101.042 rows=554752 loops=1)
+                           Heap Fetches: 0
+                           Buffers: shared hit=2736
+               ->  Hash  (cost=1.12..1.12 rows=12 width=18) (actual time=0.010..0.011 rows=12 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on specialties s  (cost=0.00..1.12 rows=12 width=18) (actual time=0.003..0.004 rows=12 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=199
+ Planning Time: 0.542 ms
+ Execution Time: 691.811 ms
+(25 rows)
+

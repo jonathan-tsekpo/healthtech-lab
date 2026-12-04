@@ -1,0 +1,35 @@
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=152011.87..368158.60 rows=14400 width=62) (actual time=4425.050..7221.953 rows=864 loops=1)
+   Group Key: f.admission_month, s.specialty_name, f.visit_type
+   Buffers: shared hit=741 read=49989, temp read=9227 written=9260
+   ->  Gather Merge  (cost=152011.87..347078.67 rows=1674875 width=50) (actual time=4424.083..6809.693 rows=1664256 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=741 read=49989, temp read=9227 written=9260
+         ->  Sort  (cost=151011.85..152756.51 rows=697865 width=50) (actual time=4367.763..5042.493 rows=554752 loops=3)
+               Sort Key: f.admission_month, s.specialty_name, f.visit_type, f.patient_id
+               Sort Method: external merge  Disk: 25232kB
+               Buffers: shared hit=741 read=49989, temp read=9227 written=9260
+               Worker 0:  Sort Method: external merge  Disk: 23760kB
+               Worker 1:  Sort Method: external merge  Disk: 24824kB
+               ->  Hash Join  (cost=37.00..59419.02 rows=697865 width=50) (actual time=81.523..884.437 rows=554752 loops=3)
+                     Hash Cond: (f.specialty_sk = s.specialty_sk)
+                     Buffers: shared hit=637 read=49989
+                     ->  Parallel Seq Scan on fact_encounter f  (cost=0.00..57543.65 rows=697865 width=22) (actual time=67.527..302.053 rows=554752 loops=3)
+                           Buffers: shared hit=576 read=49989
+                     ->  Hash  (cost=22.00..22.00 rows=1200 width=36) (actual time=13.844..13.845 rows=13 loops=3)
+                           Buckets: 2048  Batches: 1  Memory Usage: 17kB
+                           Buffers: shared hit=3
+                           ->  Seq Scan on dim_specialty s  (cost=0.00..22.00 rows=1200 width=36) (actual time=13.811..13.818 rows=13 loops=3)
+                                 Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=207
+ Planning Time: 0.547 ms
+ JIT:
+   Functions: 36
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.172 ms, Inlining 0.000 ms, Optimization 1.789 ms, Emission 39.603 ms, Total 43.565 ms
+ Execution Time: 7243.435 ms
+(31 rows)
+

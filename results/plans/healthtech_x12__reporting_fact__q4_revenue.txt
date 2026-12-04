@@ -1,0 +1,37 @@
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=67763.18..69099.26 rows=4800 width=100) (actual time=2178.583..2181.567 rows=288 loops=1)
+   Group Key: f.admission_month, s.specialty_name
+   Buffers: shared hit=639 read=49989
+   ->  Gather Merge  (cost=67763.18..68883.26 rows=9600 width=100) (actual time=2178.562..2180.303 rows=864 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=639 read=49989
+         ->  Sort  (cost=66763.16..66775.16 rows=4800 width=100) (actual time=2175.002..2175.031 rows=288 loops=3)
+               Sort Key: f.admission_month, s.specialty_name
+               Sort Method: quicksort  Memory: 75kB
+               Buffers: shared hit=639 read=49989
+               Worker 0:  Sort Method: quicksort  Memory: 75kB
+               Worker 1:  Sort Method: quicksort  Memory: 75kB
+               ->  Partial HashAggregate  (cost=66397.67..66469.67 rows=4800 width=100) (actual time=2174.283..2174.618 rows=288 loops=3)
+                     Group Key: f.admission_month, s.specialty_name
+                     Batches: 1  Memory Usage: 465kB
+                     Buffers: shared hit=607 read=49989
+                     Worker 0:  Batches: 1  Memory Usage: 465kB
+                     Worker 1:  Batches: 1  Memory Usage: 465kB
+                     ->  Hash Join  (cost=37.00..59419.02 rows=697865 width=48) (actual time=57.178..1145.031 rows=554752 loops=3)
+                           Hash Cond: (f.specialty_sk = s.specialty_sk)
+                           Buffers: shared hit=607 read=49989
+                           ->  Parallel Seq Scan on fact_encounter f  (cost=0.00..57543.65 rows=697865 width=20) (actual time=57.020..384.757 rows=554752 loops=3)
+                                 Buffers: shared hit=576 read=49989
+                           ->  Hash  (cost=22.00..22.00 rows=1200 width=36) (actual time=0.073..0.074 rows=13 loops=3)
+                                 Buckets: 2048  Batches: 1  Memory Usage: 17kB
+                                 Buffers: shared hit=3
+                                 ->  Seq Scan on dim_specialty s  (cost=0.00..22.00 rows=1200 width=36) (actual time=0.049..0.052 rows=13 loops=3)
+                                       Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=288
+ Planning Time: 0.607 ms
+ Execution Time: 2181.971 ms
+(33 rows)
+

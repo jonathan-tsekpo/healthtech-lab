@@ -1,0 +1,24 @@
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=95.29..97.45 rows=864 width=54) (actual time=1.425..1.486 rows=864 loops=1)
+   Sort Key: a.admission_month, s.specialty_name, a.visit_type
+   Sort Method: quicksort  Memory: 81kB
+   Buffers: shared hit=50
+   ->  Nested Loop  (cost=0.16..53.15 rows=864 width=54) (actual time=0.025..0.428 rows=864 loops=1)
+         Buffers: shared hit=44
+         ->  Seq Scan on agg_specialty_month a  (cost=0.00..28.64 rows=864 width=26) (actual time=0.014..0.073 rows=864 loops=1)
+               Buffers: shared hit=20
+         ->  Memoize  (cost=0.16..0.24 rows=1 width=36) (actual time=0.000..0.000 rows=1 loops=864)
+               Cache Key: a.specialty_sk
+               Cache Mode: logical
+               Hits: 852  Misses: 12  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+               Buffers: shared hit=24
+               ->  Index Scan using dim_specialty_pkey on dim_specialty s  (cost=0.15..0.23 rows=1 width=36) (actual time=0.001..0.001 rows=1 loops=12)
+                     Index Cond: (specialty_sk = a.specialty_sk)
+                     Buffers: shared hit=24
+ Planning:
+   Buffers: shared hit=248
+ Planning Time: 0.488 ms
+ Execution Time: 1.604 ms
+(20 rows)
+

@@ -1,0 +1,17 @@
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.68..3.88 rows=25 width=15) (actual time=0.132..0.137 rows=25 loops=1)
+   Buffers: shared hit=29
+   ->  Incremental Sort  (cost=0.68..71.75 rows=555 width=15) (actual time=0.131..0.133 rows=25 loops=1)
+         Sort Key: encounters_with_both DESC, icd10_code, cpt_code
+         Presorted Key: encounters_with_both
+         Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+         Buffers: shared hit=29
+         ->  Index Scan using agg_dx_px_pairs_top on agg_dx_px_pairs  (cost=0.28..56.60 rows=555 width=15) (actual time=0.011..0.034 rows=26 loops=1)
+               Buffers: shared hit=19
+ Planning:
+   Buffers: shared hit=100
+ Planning Time: 0.440 ms
+ Execution Time: 0.162 ms
+(13 rows)
+

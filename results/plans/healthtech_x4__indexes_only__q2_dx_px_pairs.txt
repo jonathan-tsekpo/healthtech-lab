@@ -1,0 +1,36 @@
+                                                                                                  QUERY PLAN                                                                                                   
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=215063.71..215063.77 rows=25 width=20) (actual time=4264.078..4264.084 rows=25 loops=1)
+   Buffers: shared hit=5698, temp read=6269 written=6284
+   ->  Sort  (cost=215063.71..215065.10 rows=555 width=20) (actual time=4257.305..4257.309 rows=25 loops=1)
+         Sort Key: (count(DISTINCT d.encounter_id)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=5698, temp read=6269 written=6284
+         ->  GroupAggregate  (cost=203292.84..215048.05 rows=555 width=20) (actual time=3890.968..4256.936 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Buffers: shared hit=5692, temp read=6269 written=6284
+               ->  Sort  (cost=203292.84..206230.25 rows=1174966 width=16) (actual time=3889.916..4090.802 rows=948072 loops=1)
+                     Sort Key: d.icd10_code, p.cpt_code, d.encounter_id
+                     Sort Method: external merge  Disk: 25120kB
+                     Buffers: shared hit=5692, temp read=6269 written=6284
+                     ->  Merge Join  (cost=1.37..64748.66 rows=1174966 width=16) (actual time=0.055..1023.625 rows=948072 loops=1)
+                           Merge Cond: (p.encounter_id = d.encounter_id)
+                           Buffers: shared hit=5692
+                           ->  Index Only Scan using procedures_encounter_id_cpt_code_idx on procedures p  (cost=0.42..15409.08 rows=505508 width=10) (actual time=0.015..92.455 rows=505508 loops=1)
+                                 Heap Fetches: 0
+                                 Buffers: shared hit=1940
+                           ->  Materialize  (cost=0.42..33007.51 rows=1022448 width=10) (actual time=0.025..516.030 rows=1336636 loops=1)
+                                 Buffers: shared hit=3752
+                                 ->  Index Only Scan using diagnoses_encounter_id_icd10_code_idx on diagnoses d  (cost=0.42..30451.39 rows=1022448 width=10) (actual time=0.023..186.819 rows=1022448 loops=1)
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=3752
+ Planning:
+   Buffers: shared hit=146
+ Planning Time: 0.599 ms
+ JIT:
+   Functions: 11
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 0.737 ms, Inlining 0.000 ms, Optimization 0.445 ms, Emission 6.365 ms, Total 7.546 ms
+ Execution Time: 4287.968 ms
+(32 rows)
+

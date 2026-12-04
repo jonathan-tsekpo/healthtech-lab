@@ -1,0 +1,47 @@
+                                                                                           QUERY PLAN                                                                                            
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=117763.48..117763.55 rows=25 width=20) (actual time=4366.990..4392.211 rows=25 loops=1)
+   Buffers: shared hit=1193 read=48132, temp read=17350 written=17496
+   ->  Sort  (cost=117763.48..117764.87 rows=555 width=20) (actual time=4357.066..4382.284 rows=25 loops=1)
+         Sort Key: (count(*)) DESC, d.icd10_code, p.cpt_code
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=1193 read=48132, temp read=17350 written=17496
+         ->  Finalize GroupAggregate  (cost=117604.44..117747.82 rows=555 width=20) (actual time=4354.731..4381.991 rows=555 loops=1)
+               Group Key: d.icd10_code, p.cpt_code
+               Buffers: shared hit=1190 read=48132, temp read=17350 written=17496
+               ->  Gather Merge  (cost=117604.44..117733.95 rows=1110 width=20) (actual time=4354.662..4381.178 rows=1665 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=1190 read=48132, temp read=17350 written=17496
+                     ->  Sort  (cost=116604.41..116605.80 rows=555 width=20) (actual time=4266.897..4267.766 rows=555 loops=3)
+                           Sort Key: d.icd10_code, p.cpt_code
+                           Sort Method: quicksort  Memory: 51kB
+                           Buffers: shared hit=1190 read=48132, temp read=17350 written=17496
+                           Worker 0:  Sort Method: quicksort  Memory: 51kB
+                           Worker 1:  Sort Method: quicksort  Memory: 51kB
+                           ->  Partial HashAggregate  (cost=116573.57..116579.12 rows=555 width=20) (actual time=4265.841..4266.726 rows=555 loops=3)
+                                 Group Key: d.icd10_code, p.cpt_code
+                                 Batches: 1  Memory Usage: 105kB
+                                 Buffers: shared hit=1174 read=48132, temp read=17350 written=17496
+                                 Worker 0:  Batches: 1  Memory Usage: 105kB
+                                 Worker 1:  Batches: 1  Memory Usage: 105kB
+                                 ->  Parallel Hash Join  (cost=33698.41..105555.17 rows=1469119 width=12) (actual time=1785.571..3274.427 rows=940504 loops=3)
+                                       Hash Cond: (d.encounter_id = p.encounter_id)
+                                       Buffers: shared hit=1174 read=48132, temp read=17350 written=17496
+                                       ->  Parallel Seq Scan on bridge_encounter_diagnosis d  (cost=0.00..45543.86 rows=1265486 width=10) (actual time=34.649..385.025 rows=1014048 loops=3)
+                                             Buffers: shared hit=576 read=32313
+                                       ->  Parallel Hash  (cost=22713.85..22713.85 rows=631885 width=10) (actual time=685.613..685.614 rows=505508 loops=3)
+                                             Buckets: 262144  Batches: 16  Memory Usage: 6560kB
+                                             Buffers: shared hit=576 read=15819, temp written=5672
+                                             ->  Parallel Seq Scan on bridge_encounter_procedure p  (cost=0.00..22713.85 rows=631885 width=10) (actual time=22.389..283.417 rows=505508 loops=3)
+                                                   Buffers: shared hit=576 read=15819
+ Planning:
+   Buffers: shared hit=265
+ Planning Time: 0.969 ms
+ JIT:
+   Functions: 46
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 2.462 ms, Inlining 0.000 ms, Optimization 1.070 ms, Emission 22.398 ms, Total 25.930 ms
+ Execution Time: 4415.082 ms
+(43 rows)
+

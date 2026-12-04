@@ -1,0 +1,29 @@
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=95790.34..104255.62 rows=14400 width=62) (actual time=2619.348..3900.318 rows=864 loops=1)
+   Group Key: f.admission_month, s.specialty_name, f.visit_type
+   Buffers: shared hit=202 read=16662, temp read=3076 written=3087
+   ->  Sort  (cost=95790.34..97177.22 rows=554752 width=50) (actual time=2619.040..3636.871 rows=554752 loops=1)
+         Sort Key: f.admission_month, s.specialty_name, f.visit_type, f.patient_id
+         Sort Method: external merge  Disk: 24608kB
+         Buffers: shared hit=202 read=16662, temp read=3076 written=3087
+         ->  Hash Join  (cost=37.00..23899.88 rows=554752 width=50) (actual time=52.800..451.179 rows=554752 loops=1)
+               Hash Cond: (f.specialty_sk = s.specialty_sk)
+               Buffers: shared hit=193 read=16662
+               ->  Seq Scan on fact_encounter f  (cost=0.00..22401.52 rows=554752 width=22) (actual time=32.990..140.829 rows=554752 loops=1)
+                     Buffers: shared hit=192 read=16662
+               ->  Hash  (cost=22.00..22.00 rows=1200 width=36) (actual time=19.743..19.745 rows=13 loops=1)
+                     Buckets: 2048  Batches: 1  Memory Usage: 17kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on dim_specialty s  (cost=0.00..22.00 rows=1200 width=36) (actual time=19.708..19.716 rows=13 loops=1)
+                           Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=207
+ Planning Time: 0.840 ms
+ JIT:
+   Functions: 16
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+   Timing: Generation 1.599 ms, Inlining 0.000 ms, Optimization 0.859 ms, Emission 18.855 ms, Total 21.313 ms
+ Execution Time: 3961.810 ms
+(25 rows)
+
