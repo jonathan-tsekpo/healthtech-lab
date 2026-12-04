@@ -1,7 +1,15 @@
 # Entity-Relationship Diagrams
 
-Crow's Foot notation (rendered by GitHub from the Mermaid source below).
-Read each line as a sentence, e.g. "one patient has zero or many encounters".
+Crow's Foot notation. Read each line as a sentence, e.g. "one patient has zero or many encounters".
+
+**Source of truth:** the Mermaid code in this file (version-controlled, rendered by GitHub).
+**Images** for reading outside GitHub are generated from that same code, so they cannot drift apart:
+
+- [Source system (clinical schema)](images/erd_source_clinical.png)
+- [Reporting layer (star schema)](images/erd_reporting_star.png)
+
+Regenerate after any schema change:
+`npx @mermaid-js/mermaid-cli -i <diagram>.mmd -o docs/images/<name>.png -s 2 -b white`
 
 ## 1. Source: clinical schema (as extracted)
 
@@ -121,8 +129,11 @@ erDiagram
                      numeric charge_amount "sum of the encounter's bills"
                      numeric paid_amount
                      date next_admission_date
-                     boolean readmitted_within_30d "pre-computed"
+                     boolean readmitted_within_30d "literal brief rule"
                      boolean readmit_same_day
+                     date next_inpatient_admission
+                     boolean strict_index "in the stricter rate"
+                     boolean readmitted_strict "unplanned inpatient return"
     }
     DIM_PROVIDER {
                bigint provider_sk PK "one per version"
@@ -185,7 +196,7 @@ erDiagram
 
 Pre-computed tables built from the fact table on every refresh (not drawn as relationships):
 `agg_specialty_month` (specialty x month x visit type: encounters, distinct patients, discharges,
-readmissions, charged, paid) and `agg_dx_px_pairs` (diagnosis x procedure: encounters with both).
+readmissions, charged, paid, and the stricter rate's discharges and readmissions) and `agg_dx_px_pairs` (diagnosis x procedure: encounters with both).
 `refresh_log` records every refresh run.
 
 ### Deliberate denormalisation in the star (LO1)
