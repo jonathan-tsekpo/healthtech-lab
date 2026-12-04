@@ -20,14 +20,14 @@ so they cannot be placed in any specialty's revenue.
 
 | What you asked for | Status | Evidence |
 |---|---|---|
-| Specialty activity by month | Ready | Answers in a fraction of a second, even at three times today's volume |
-| Conditions and treatments seen together | Ready | Same; each visit counted once, even if a condition was recorded twice |
-| Readmission rates by specialty | Ready, two versions | The rule as written and a stricter version, side by side, until you choose |
-| Revenue by specialty by month | Ready | Matches the hospital system to the cedi; unlinked bills are counted separately |
-| Hospital system never touched | Done | The reports only read from it; nothing in it was changed |
-| Updated on a schedule | Ready to switch on | Runs nightly at 2 a.m. once added to the server's timetable; two copies cannot run at once; a failed night keeps yesterday's numbers |
-| Where providers worked in the past | Partly | Every move is recorded from now on; the last 14 of 24 months were rebuilt from visit records |
-| (Extra) Can I trust today's numbers? | Ready | A one-step check gives green, amber or red before a meeting |
+| Activity by specialty and month | Ready | Instant, even at three times today's volume |
+| Conditions and treatments | Ready | Each visit counted once, even if a condition is listed twice |
+| Readmissions by specialty | Ready | Two versions side by side: as written, and stricter |
+| Revenue by specialty and month | Ready | Matches the hospital system to the cedi; unlinked bills apart |
+| Hospital system untouched | Done | The reports only read from it; nothing in it was changed |
+| Updated on a schedule | Ready | Nightly at 2 a.m. once switched on; a failed night changes nothing |
+| Where providers worked before | Partly | Recorded from now on; 14 of the past 24 months rebuilt |
+| (Extra) Can I trust the numbers? | Ready | One step gives green, amber or red before a meeting |
 
 ## What I recommend
 
@@ -42,8 +42,8 @@ so they cannot be placed in any specialty's revenue.
 
 ## What I could not stand behind
 
-- Which department a provider worked in before July 2025: those 10 months are assumed, not recorded.
-  After July 2025, a provider covering a shift elsewhere may look like a move.
+- Providers' departments before July 2025 are assumed, not recorded; after it, a cover shift may look
+  like a move.
 - Whether the repeated bills are mistakes or genuine repeat charges.
 - Speed beyond three times today's volume, or alongside the hospital's daytime load: I tested on one
   machine with nothing else running.
